@@ -17,7 +17,7 @@
         <div class="form-grid">
           <div class="form-group">
             <label for="totalAmount">Purchase Price ($)</label>
-            <input type="number" id="totalAmount" min="0" step="1000" placeholder="300000" value="300000" required>
+            <input type="number" id="totalAmount" min="0" step="1000" placeholder="500000" value="300000" required>
           </div>
           <div class="form-group">
             <label for="downPaymentPercent">Down Payment (%)</label>
@@ -36,16 +36,27 @@
         <div class="section-title">Monthly Costs (Optional)</div>
         <div class="form-grid">
           <div class="form-group">
+            <label for="propertyTaxType">Property Tax</label>
+            <select id="propertyTaxType">
+              <option value="fixed" selected>Fixed Amount</option>
+              <option value="percent">Percentage</option>
+            </select>
+          </div>
+          <div class="form-group" id="propertyTaxRateGroup">
+            <label for="propertyTaxRate">Annual Tax Rate (%)</label>
+            <input type="number" id="propertyTaxRate" min="0" step="0.01" placeholder="0" value="0">
+          </div>
+          <div class="form-group" id="propertyTaxGroup">
+            <label for="propertyTax">Monthly Tax Payment ($/month)</label>
+            <input type="number" id="propertyTax" min="0" step="1" placeholder="0" value="0">
+          </div>
+          <div class="form-group">
             <label for="hoa">HOA ($/month)</label>
             <input type="number" id="hoa" min="0" step="1" placeholder="0" value="0">
           </div>
           <div class="form-group">
             <label for="houseInsurance">House Insurance ($/month)</label>
             <input type="number" id="houseInsurance" min="0" step="1" placeholder="0" value="0">
-          </div>
-          <div class="form-group">
-            <label for="propertyTax">Property Tax ($/month)</label>
-            <input type="number" id="propertyTax" min="0" step="1" placeholder="0" value="0">
           </div>
           <div class="form-group">
             <label for="mortgageInsurance">Mortgage Insurance ($/month)</label>
@@ -96,8 +107,9 @@
               <th>Month</th>
               <th>Principal</th>
               <th>Interest</th>
-              <th>Mortgage Payment</th>
-              <th>Mortgage Balance</th>
+              <th>Loan Balance</th>
+              <th>Total Principal</th>
+              <th>Total Interest</th>
               <th>Total Payment</th>
             </tr>
           </thead>

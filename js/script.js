@@ -1,6 +1,12 @@
 const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtCur = (n) => '$' + fmt(n);
 
+const propertyTaxTypeSelect = document.getElementById('propertyTaxType');
+const propertyTaxRateGroup = document.getElementById('propertyTaxRateGroup');
+const propertyTaxGroup = document.getElementById('propertyTaxGroup');
+const propertyTaxRateInput = document.getElementById('propertyTaxRate');
+const propertyTaxInput = document.getElementById('propertyTax');
+
 document.getElementById('calcForm').addEventListener('submit', function (e) {
   e.preventDefault();
   const errorMsg = document.getElementById('errorMsg');
@@ -16,6 +22,13 @@ document.getElementById('calcForm').addEventListener('submit', function (e) {
   const mortgageInsurance = parseFloat(document.getElementById('mortgageInsurance').value) || 0;
   const utilities = parseFloat(document.getElementById('utilities').value) || 0;
   const others = parseFloat(document.getElementById('others').value) || 0;
+  const propertyTaxType = document.getElementById('propertyTaxType').value;
+  const propertyTaxRate = parseFloat(document.getElementById('propertyTaxRate').value) || 0;
+  const propertyTaxComputed = (propertyTaxType === 'percent') ? (totalAmount * propertyTaxRate / 100 / 12) : propertyTax;
+
+  if (propertyTaxType === 'percent') {
+    propertyTaxInput.value = propertyTaxComputed.toFixed(2);
+  }
 
   if (!totalAmount || totalAmount <= 0 || isNaN(annualRate) || annualRate < 0 || !years || years <= 0) {
     errorMsg.textContent = 'Please fill in all required fields with valid positive numbers.';
@@ -35,32 +48,33 @@ document.getElementById('calcForm').addEventListener('submit', function (e) {
     piPayment = principal * (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) / (Math.pow(1 + monthlyRate, numPayments) - 1);
   }
 
-  const monthlyExtra = hoa + houseInsurance + propertyTax + mortgageInsurance + utilities + others;
+  const monthlyExtra = hoa + houseInsurance + propertyTaxComputed + mortgageInsurance + utilities + others;
   const monthlyTotal = piPayment + monthlyExtra;
 
   const body = document.getElementById('amortizationBody');
   body.innerHTML = '';
   let balance = principal;
-  let totalMortgage = 0;
   let totalPayment = 0;
   let totalInterest = 0;
+  let cumulativePrincipal = 0;
 
   for (let m = 1; m <= numPayments; m++) {
     const interestPayment = balance * monthlyRate;
     const principalPayment = piPayment - interestPayment;
     totalInterest += interestPayment;
-    totalMortgage += piPayment;
     totalPayment += monthlyTotal;
     balance -= principalPayment;
     if (balance < 0) balance = 0;
+    cumulativePrincipal += principalPayment;
 
     const row = document.createElement('tr');
     row.innerHTML =
       '<td>' + m + '</td>' +
       '<td>' + fmtCur(principalPayment) + '</td>' +
       '<td>' + fmtCur(interestPayment) + '</td>' +
-      '<td>' + fmtCur(totalMortgage) + '</td>' +
       '<td>' + fmtCur(balance) + '</td>' +
+      '<td>' + fmtCur(cumulativePrincipal) + '</td>' +
+      '<td>' + fmtCur(totalInterest) + '</td>' +
       '<td>' + fmtCur(totalPayment) + '</td>';
     body.appendChild(row);
   }
@@ -85,3 +99,23 @@ document.getElementById('calcForm').addEventListener('submit', function (e) {
 
   document.getElementById('resultCard').classList.remove('hidden');
 });
+
+// Property Tax Type handling
+function updatePropertyTaxFields() {
+  if (propertyTaxTypeSelect.value === 'fixed') {
+    propertyTaxRateGroup.classList.add('hidden');
+    propertyTaxGroup.classList.remove('hidden');
+    propertyTaxRateInput.disabled = true;
+    propertyTaxInput.disabled = false;
+  } else if (propertyTaxTypeSelect.value === 'percent') {
+    propertyTaxRateGroup.classList.remove('hidden');
+    propertyTaxGroup.classList.add('hidden');
+    propertyTaxRateInput.disabled = false;
+    propertyTaxInput.disabled = true;
+  }
+}
+
+propertyTaxTypeSelect.addEventListener('change', updatePropertyTaxFields);
+
+// Initialize on load
+updatePropertyTaxFields();
